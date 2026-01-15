@@ -1,0 +1,24 @@
+# Task List
+
+- [x] Inspect artist directories to understand data structure <!-- id: 0 -->
+- [x] Create implementation plan <!-- id: 1 -->
+- [x] Install PDF processing libraries (`pymupdf`, `weasyprint`) <!-- id: 8 -->
+- [x] Create `extract_metadata.py` to build structured data from files <!-- id: 9 -->
+- [x] Create Python script for generating HTML pages (consumes JSON) <!-- id: 2 -->
+- [x] Verify generated HTML files <!-- id: 7 -->
+- [x] Refine Tearsheet Generation <!-- id: 14 -->
+- [x] Improve Data Quality and Layout <!-- id: 21 -->
+- [x] Create `tearsheet-extraction-design.md` <!-- id: 26 -->
+- [x] Interactive Editing & Layout Management <!-- id: 27 -->
+- [x] Audit Extraction Results <!-- id: 33 -->
+    - [x] Create `audit_extraction.py` <!-- id: 34 -->
+    - [x] Generate and review `extraction_audit.md` <!-- id: 35 -->
+- [x] Refine Layout & Content <!-- id: 36 -->
+    - [x] Remove "Represented by" placeholder <!-- id: 37 -->
+    - [x] Remove header underline (gray line) <!-- id: 38 -->
+    - [x] Implement "Layout Browser" Sidebar <!-- id: 40 -->
+- [x] Migrate to Node.js & Web Crawler <!-- id: 41 -->
+    - [x] Setup `node-prototype` with `puppeteer` (Switched to `crawlee`) <!-- id: 42 -->
+    - [x] Create `src/crawler.js` to fetch bios from artist websites <!-- id: 43 -->
+    - [x] Port `extract_metadata` logic (PDF parsing) to Node.js (Replaced by Web First Workflow) <!-- id: 44 -->
+    - [x] Port `generate_tearsheets` logic to Node.js <!-- id: 45 -->

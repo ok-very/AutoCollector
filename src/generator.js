@@ -3,11 +3,27 @@ import fs from 'fs-extra';
 import path from 'path';
 
 // Config
-const BASE_DIR = "../";
-const JSON_PATH = path.join(BASE_DIR, "artist_metadata.json");
-const CSS_PATH = path.join(BASE_DIR, "resources", "tearsheet.css");
-const JS_PATH = path.join(BASE_DIR, "resources", "tearsheet.js");
-const OUTPUT_DIR = path.join(BASE_DIR, "generated_tearsheets");
+import config from './config.js';
+
+// Resolve Metadata Path (Find first match in watch folders)
+let JSON_PATH = null;
+for (const dir of config.inputDirs) {
+    const candidate = path.join(dir, config.metadataFile);
+    if (fs.existsSync(candidate)) {
+        JSON_PATH = candidate;
+        break;
+    }
+}
+
+if (!JSON_PATH) {
+    // If not found, maybe default to the first one? But generator needs data.
+    console.error(`Error: Could not find ${config.metadataFile} in any input directory.`);
+    process.exit(1);
+}
+
+const CSS_PATH = path.join(config.resourcesDir, "tearsheet.css");
+const JS_PATH = path.join(config.resourcesDir, "tearsheet.js");
+const OUTPUT_DIR = config.outputDir;
 
 async function generate() {
     console.log("Starting Node.js Tearsheet Generator...");

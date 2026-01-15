@@ -1,0 +1,463 @@
+:root {
+    --font-main: 'Carlito', 'Calibri', sans-serif;
+    --bg-color: #ffffff;
+    --text-color: #222222;
+    --caption-color: #555555;
+    --accent-color: #007acc;
+    --gap-size: 20px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-main);
+    background-color: #f0f0f0;
+    /* Light gray for screen */
+    color: var(--text-color);
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* Container */
+.tearsheet-container {
+    width: 100%;
+    max-width: 1400px;
+    /* Wider for top-down view on screen */
+    aspect-ratio: 14 / 8.5;
+    /* Default Legal Landscape Ratio */
+    background-color: var(--bg-color);
+    padding: 40px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    padding-bottom: 60px;
+    /* Add bottom breathing room */
+    overflow: hidden;
+}
+
+/* --- Header Section (Horizontal Top) --- */
+.header-section {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 20px;
+}
+
+.artist-identity {
+    display: flex;
+    flex-direction: column;
+}
+
+h1.artist-name {
+    font-size: 24pt;
+    text-transform: uppercase;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+    line-height: 1;
+}
+
+h2.artist-region {
+    font-size: 14pt;
+    font-weight: 400;
+    color: var(--caption-color);
+}
+
+.contact-info {
+    text-align: right;
+    font-size: 10pt;
+    color: var(--caption-color);
+}
+
+.contact-info a {
+    color: var(--text-color);
+    text-decoration: none;
+    border-bottom: 1px solid #ccc;
+}
+
+/* --- Bio Section (Horizontal Middle) --- */
+.bio-section {
+    width: 100%;
+    column-count: 2;
+    /* Split text into 2 columns for readability on wide pages */
+    column-gap: 40px;
+}
+
+.bio-text {
+    font-size: 11pt;
+    line-height: 1.4;
+    text-align: justify;
+}
+
+.bio-text p {
+    margin-bottom: 12px;
+}
+
+/* --- Gallery Section (Bottom Grid) --- */
+.gallery-grid {
+    display: grid;
+    /* Increased minmax to 250px to reduce number of columns (less crowded) */
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 30px;
+    margin-top: 20px;
+    margin-bottom: 40px;
+    flex-grow: 1;
+    /* Take remaining space */
+}
+
+/* Deletable Container Generic */
+.deletable {
+    position: relative;
+    transition: all 0.2s;
+}
+
+.deletable:hover {
+    outline: 2px dashed rgba(255, 0, 0, 0.2);
+    cursor: pointer;
+    /* Hint that it's interactive */
+}
+
+/* Delete Button */
+.delete-btn {
+    position: absolute;
+    top: -12px;
+    right: -12px;
+    width: 24px;
+    height: 24px;
+    background: rgba(255, 0, 0, 0.9);
+    color: white;
+    border: 2px solid white;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    border-radius: 50%;
+    cursor: pointer;
+    font-weight: bold;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    font-size: 16px;
+    line-height: 1;
+}
+
+.deletable:hover .delete-btn {
+    display: flex;
+}
+
+.delete-btn:hover {
+    background: red;
+    transform: scale(1.1);
+}
+
+/* Editable Highlights */
+[contenteditable="true"]:hover {
+    outline: 1px dashed var(--accent-color);
+    background-color: rgba(0, 122, 204, 0.05);
+}
+
+[contenteditable="true"]:focus {
+    outline: 2px solid var(--accent-color);
+    background-color: white;
+}
+
+.image-wrapper {
+    width: 100%;
+    height: 220px;
+    /* Taller images */
+    background-color: #f9f9f9;
+    margin-bottom: 8px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.image-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.artwork-caption {
+    font-size: 9pt;
+    color: var(--text-color);
+    line-height: 1.3;
+}
+
+.artwork-title {
+    font-weight: 700;
+    font-style: italic;
+}
+
+.artwork-year {
+    color: var(--caption-color);
+}
+
+/* --- Print Overrides --- */
+@media print {
+    /* @page is handled dynamically by JS for specific sizes */
+
+    body {
+        background-color: white;
+        display: block;
+        padding: 0;
+        margin: 0;
+        height: auto;
+    }
+
+    .tearsheet-container {
+        width: 100%;
+        max-width: none;
+        box-shadow: none;
+        padding: 0;
+        aspect-ratio: auto;
+        display: block;
+        /* Let flow naturally */
+    }
+
+    .header-section {
+        border-bottom: 2px solid #000;
+    }
+
+    .image-wrapper {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        /* Allow height to be flexible or fixed? Fixed keeps grid tidy. */
+        height: 200px;
+    }
+
+    .image-wrapper img {
+        object-fit: contain;
+        /* Show full image */
+        background: white;
+    }
+
+    /* Hide UI controls */
+    #print-controls,
+    .delete-btn {
+        display: none !important;
+    }
+
+    /* Remove highlights on print */
+    [contenteditable="true"] {
+        outline: none !important;
+        background: none !important;
+    }
+}
+
+/* --- Sidebar UI --- */
+#tearsheet-sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 260px;
+    height: 100vh;
+    background: #2c2c2c;
+    color: white;
+    padding: 20px;
+    box-shadow: -2px 0 10px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    z-index: 2000;
+    font-family: sans-serif;
+}
+
+#tearsheet-sidebar h3 {
+    font-size: 14pt;
+    border-bottom: 1px solid #444;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.control-group label {
+    font-size: 9pt;
+    text-transform: uppercase;
+    color: #aaa;
+    letter-spacing: 0.5px;
+}
+
+#tearsheet-sidebar select {
+    padding: 8px;
+    border-radius: 4px;
+    border: none;
+    background: #444;
+    color: white;
+}
+
+
+
+.layout-grid-select {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.layout-option {
+    background: #444;
+    border-radius: 4px;
+    padding: 8px;
+    cursor: pointer;
+    text-align: center;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+}
+
+.layout-option:hover {
+    background: #555;
+}
+
+.layout-option.active {
+    border-color: var(--accent-color);
+    background: #3a3a3a;
+}
+
+.layout-option span {
+    display: block;
+    font-size: 8pt;
+    margin-top: 5px;
+    color: #ccc;
+}
+
+/* CSS-drawn thumbnails */
+.thumb {
+    width: 30px;
+    height: 20px;
+    margin: 0 auto;
+    background: #666;
+    border-radius: 2px;
+}
+
+.thumb-grid {
+    background-image: linear-gradient(90deg, transparent 45%, #333 45%, #333 55%, transparent 55%),
+        linear-gradient(0deg, transparent 45%, #333 45%, #333 55%, transparent 55%);
+}
+
+.thumb-hero {
+    background: linear-gradient(#ccc 50%, #666 50%);
+}
+
+.thumb-columns {
+    background-image: repeating-linear-gradient(90deg, #666 0, #666 28%, #333 28%, #333 33%);
+}
+
+.thumb-mosaic {
+    background-image: linear-gradient(45deg, #666 25%, #888 25%, #888 50%, #666 50%, #666 75%, #888 75%, #888 100%);
+    background-size: 10px 10px;
+}
+
+
+.layout-options button {
+    flex: 1;
+    padding: 8px;
+    background: #444;
+    color: #ddd;
+    border: none;
+    cursor: pointer;
+    font-size: 9pt;
+    border-radius: 4px;
+}
+
+.layout-options button.active {
+    background: var(--accent-color);
+    color: white;
+    font-weight: bold;
+}
+
+.actions button {
+    padding: 12px;
+    background: #555;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+.actions button.primary {
+    background: var(--accent-color);
+}
+
+.actions button:hover {
+    filter: brightness(1.1);
+}
+
+@media print {
+    #tearsheet-sidebar {
+        display: none !important;
+    }
+}
+
+/* --- Layout Variants --- */
+
+/* Hero Mode: First image spans full width */
+.tearsheet-container.layout-hero .gallery-grid {
+    grid-template-columns: repeat(2, 1fr);
+    /* Force 2 cols */
+}
+
+.tearsheet-container.layout-hero .artwork-item:first-child {
+    grid-column: span 2;
+}
+
+.tearsheet-container.layout-hero .artwork-item:first-child .image-wrapper {
+    height: 400px;
+    /* Big hero */
+}
+
+/* Columns Mode: Masonry-ish tight packing (simulated) */
+.tearsheet-container.layout-columns .gallery-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.tearsheet-container.layout-columns .image-wrapper {
+    height: 150px;
+}
+
+/* Mosaic Mode */
+.tearsheet-container.layout-mosaic .gallery-grid {
+    grid-auto-flow: dense;
+    /* Fill gaps */
+}
+
+/* Span Utilities for Mosaic */
+.span-col-2 {
+    grid-column: span 2;
+}
+
+.span-row-2 {
+    grid-row: span 2;
+}
+
+/* Drag and Drop Visuals */
+.artwork-item.dragging {
+    opacity: 0.4;
+    border: 2px dashed var(--accent-color);
+}
+
+.artwork-item {
+    cursor: grab;
+    /* Indicate draggable */
+}
+
+.artwork-item:active {
+    cursor: grabbing;
+}

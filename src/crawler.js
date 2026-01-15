@@ -4,8 +4,22 @@ import fs from 'fs-extra';
 import path from 'path';
 
 // Config
-const BASE_DIR = "../";
-const JSON_PATH = path.join(BASE_DIR, "artist_metadata.json");
+import config from './config.js';
+
+// Resolve Metadata Path (For Reading/Writing)
+let JSON_PATH = null;
+// Try to find existing
+for (const dir of config.inputDirs) {
+    const candidate = path.join(dir, config.metadataFile);
+    if (fs.existsSync(candidate)) {
+        JSON_PATH = candidate;
+        break;
+    }
+}
+// If not found, default to first input dir (creation)
+if (!JSON_PATH) {
+    JSON_PATH = path.join(config.inputDirs[0], config.metadataFile);
+}
 
 /**
  * Scrapes artist data from a URL without saving to disk.
@@ -139,7 +153,7 @@ export async function scrapeArtist(url) {
         // 2. If few images, OR for compendium, try to find project links and Deep Crawl
         if (result.works.length < 100) {
             console.error("  -> Looking for project links for compendium...");
-            await new Promise(r => setTimeout(r, 1000));
+            await new Promise(r => setTimeout(r, 3000));
 
             let projectLinks = [];
             try {
@@ -236,7 +250,7 @@ export async function crawlUrl(url) {
     // --- LEGACY SAVE LOGIC ---
     // (Preserved for existing 'npm run crawl' calls if any)
     const safeName = scrapedName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
-    const imageDir = path.join(BASE_DIR, "_extracted_images", safeName);
+    const imageDir = path.join(config.imagesDir, safeName);
     await fs.ensureDir(imageDir);
 
     // Update Metadata
@@ -249,31 +263,95 @@ export async function crawlUrl(url) {
         artists.push(artist);
     }
     artist.bio_web = data.artist.bio;
-    artist.works = [];
+    // Merge with existing works (Preserve PDF/Local files)
+    const existingWorks = artist.works || [];
+
+    // Add new works (avoid duplicates by src)
+    for (const item of scrapedWorks) {
+        const relativeSrc = `_extracted_images/${safeName}/${path.basename(item.src)}`; // naming convention approximation
+
+        // Check if this web image is already recorded (approximate check)
+        const exists = existingWorks.find(w => w.src.includes(path.basename(item.src)));
+
+        if (!exists) {
+            let ext = path.extname(item.src).split('?')[0] || '.jpg';
+            if (ext.length > 5) ext = '.jpg';
+            // We need to determine the filename index relative to NEW works? 
+            // Or just use unique names. simple increment is dangerous if merging.
+            // Let's use timestamp or hash, but for now stick to simple appended index if needed, 
+            // or just rely on the fact we downloaded them to a folder.
+
+            // Actually, we must save the file first to know its local path.
+            // The download loop below handles saving. We should just push to a temp array and then merge?
+        }
+    }
+
+    // RE-ARCHITECT SAVE LOOP:
+    // 1. Download all scraped images
+    // 2. updates artists.works with new valid downloads
+    // 3. Sort complete list
 
     console.log(`  Downloading to ${imageDir}...`);
+    const newWorks = [];
+
     for (let i = 0; i < scrapedWorks.length; i++) {
         const item = scrapedWorks[i];
         let ext = path.extname(item.src).split('?')[0] || '.jpg';
         if (ext.length > 5) ext = '.jpg';
+        // Use a safe unique filename based on src hash or just original name to avoid conflicts?
+        // Let's keep the i+1 but offset by existing length? 
+        // No, 'web_image_' convention acts as a namespace.
+        // We can just overwrite the web_images in the folder (refresh) but KEEP the PDF images in the JSON.
+
         const filename = `web_image_${i + 1}${ext}`;
         const localPath = path.join(imageDir, filename);
+        const webSrcPath = `_extracted_images/${safeName}/${filename}`;
 
         try {
+            // Check if we need to re-download? Assume yes for freshness or just overwrite.
             const resp = await fetch(item.src);
             if (resp.ok) {
                 const buffer = await resp.arrayBuffer();
                 await fs.writeFile(localPath, Buffer.from(buffer));
-                artist.works.push({
+
+                newWorks.push({
                     title: item.title,
-                    src: `_extracted_images/${safeName}/${filename}`,
+                    src: webSrcPath,
                     caption_text: item.caption_text,
-                    score: item.score
+                    score: item.score || 0,
+                    context: item.context || 'web'
                 });
             }
-        } catch (e) { }
+        } catch (e) {
+            console.error(`Error downloading ${item.src}: ${e.message}`);
+        }
     }
+
+    // Dedup and Merge:
+    // Remove OLD web images from artist.works (to refresh them) but KEEP PDF images?
+    // User wants "Compendium". Maybe keep everything? 
+    // But if we run crawl twice, we don't want duplicates.
+    // Let's filter out previous "web_image_*" entries and replace them with new ones.
+    // Preserves "Anais Lera/..." (PDF) entries.
+
+    const kepWorks = existingWorks.filter(w => !w.src.includes('_extracted_images') && !w.src.includes('web_image'));
+    artist.works = [...kepWorks, ...newWorks];
+
+    // Re-score (if needed) and Sort COMPLETE list
+    // (Existing PDF images might not have scores, default to 0 or calc based on caption?)
+    artist.works.forEach(w => {
+        if (w.score === undefined) w.score = 0;
+        // Boost PDF/Local images? Maybe?
+        if (!w.src.includes('web_image')) w.score += 3; // Give priority to PDF extracted images?
+        // Or just rely on their metadata? 
+        // Let's leave them as is, but ensure they have a score property.
+    });
+
+    // Sort descending
+    artist.works.sort((a, b) => (b.score || 0) - (a.score || 0));
+
     await fs.writeJson(JSON_PATH, artists, { spaces: 4 });
+    console.log(`  Updated metadata. Total works: ${artist.works.length}`);
     console.log("Legacy Metadata saved.");
 }
 
