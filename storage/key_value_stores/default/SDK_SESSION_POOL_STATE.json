@@ -1,0 +1,37 @@
+{
+  "usableSessionsCount": 1,
+  "retiredSessionsCount": 0,
+  "sessions": [
+    {
+      "id": "session_u0v1poxzGh",
+      "cookieJar": {
+        "version": "tough-cookie@6.0.0",
+        "storeType": "MemoryCookieStore",
+        "rejectPublicSuffixes": true,
+        "enableLooseMode": false,
+        "allowSpecialUseDomain": true,
+        "prefixSecurity": "silent",
+        "cookies": [
+          {
+            "key": "crumb",
+            "value": "Bd/2YXBtU6boODc5MmJhOTFjMDkwYjc1ZTZmNjgwOTZlZTRkMTdh",
+            "domain": "www.mraj.art",
+            "path": "/",
+            "secure": true,
+            "hostOnly": true,
+            "creation": "2026-01-15T17:45:38.535Z",
+            "lastAccessed": "2026-01-15T17:45:38.535Z"
+          }
+        ]
+      },
+      "userData": {},
+      "maxErrorScore": 3,
+      "errorScoreDecrement": 0.5,
+      "expiresAt": "2026-01-15T18:35:37.721Z",
+      "createdAt": "2026-01-15T17:45:37.721Z",
+      "usageCount": 1,
+      "maxUsageCount": 50,
+      "errorScore": 0
+    }
+  ]
+}

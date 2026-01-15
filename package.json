@@ -1,0 +1,22 @@
+{
+    "name": "autoart-tearsheet-plugin",
+    "version": "1.0.0",
+    "description": "Node.js implementation of the Artist Tearsheet Generator",
+    "main": "index.js",
+    "type": "module",
+    "scripts": {
+        "start": "node index.js",
+        "crawl": "node src/crawler.js",
+        "generate": "node src/generator.js"
+    },
+    "dependencies": {
+        "cheerio": "^1.1.2",
+        "crawlee": "^3.15.3",
+        "extract-json-from-string": "^1.0.1",
+        "fs-extra": "^11.1.1",
+        "glob": "^10.3.10",
+        "puppeteer": "^21.11.0"
+    },
+    "author": "",
+    "license": "ISC"
+}

@@ -1,0 +1,6 @@
+node_modules/
+.env
+.DS_Store
+generated_tearsheets/
+_extracted_images/
+*.log
